@@ -25,7 +25,7 @@ LIMIT = 280  # the gate accepts 1..280 characters of UTF-8 text
 
 def render() -> str:
     """Return the entry line, validated against the gate's rules."""
-    text = MESSAGE.strip()
+    text = " ".join(MESSAGE.split())  # collapse any stray whitespace
     if not text:
         raise ValueError("entry must not be blank")
     if "\n" in text or "\r" in text:
@@ -42,7 +42,13 @@ def main() -> int:
     line = render()
     with open(target, "w", encoding="utf-8") as fh:
         fh.write(line)
-    print("wrote %s (%d chars)" % (target, len(line)))
+    # Read the file back: what the gate will see must be the line
+    # itself, byte for byte, with nothing added or lost.
+    with open(target, "r", encoding="utf-8") as fh:
+        written = fh.read()
+    if written != line:
+        raise ValueError("entry.txt does not match the line")
+    print("wrote %s (%d of %d chars)" % (target, len(line), LIMIT))
     return 0
 
 
